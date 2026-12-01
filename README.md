@@ -39,3 +39,28 @@ Keep state in explicit owners; use typed operations and bounded queues, with det
 
 Suggested layout: `src/` domain and adapters; `tests/` reference fixtures; `formal/` models; `bench/` workloads; `docs/` evidence. See [Atto specification](https://github.com/atto-lang/atto-spec) and [POC conformance](https://github.com/atto-poc/atto-poc-conformance).
 <!-- /atto-poc-roadmap-v1 -->
+
+<!-- atto-poc-implementation-v2 -->
+## Detailed implementation design (proposed)
+
+### Component ownership and interfaces
+Trace event codec; scheduler hooks; virtual clock; input adapter; state digest comparator. Define typed operations and explicit success/error results; keep mutable domain state actor-local. Interfaces are planned, not claims of existing APIs.
+
+### Implementation algorithm and sequencing
+Define a versioned trace with actor IDs, monotonically numbered events, message identity, timer values and external input results. Capture nondeterministic decisions at the runtime boundary; replay via an injected scheduler/clock, never real external side effects. Compare state digests at checkpoints.
+
+### Reproducible acceptance scenario
+Record a seeded three-actor race with timer and messages; replay 100 times, assert same event sequence and final digest. Truncate or reorder trace, mutate input and reject at first mismatch.
+
+### Formal verification obligations
+Model trace prefix validity and event consumption; show deterministic state transition given an identical initial state and complete event sequence, explicitly excluding unrecorded effects. Record the state space, fairness and failure assumptions, solver version, and counterexample traces. Model checking does not certify the compiled implementation without refinement evidence.
+
+### Performance experiment
+Measure event bytes, recording overhead, replay speed and divergence detection point. Compare against a deterministic single-process baseline using identical inputs; report raw samples, warmup, resource ceilings and exact source/compiler hashes.
+
+### Delivery gates
+- P1: implement a pure deterministic Atto fixture with a failing negative test and a package entry point.
+- P2: connect the actual actor/runtime adapter and run the scenario above; no host-only substitution.
+- P3: add fault injection and bounded formal checks; qualify applicable backends independently, then publish AOT/zero-guest-GC evidence only when measured.
+- Record unsupported capabilities in canonical compiler/runtime issues. Existing README status remains authoritative.
+<!-- /atto-poc-implementation-v2 -->
