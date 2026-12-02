@@ -7,7 +7,7 @@ define class Trace as
   let int length = 0;
   pub record(mut self Trace)(int sequence,int actorId,int delta): bool {
     if sequence != self.length || self.length >= 3 || actorId < 0 || actorId >= 3 || (delta != 1 && delta != -1); do return false; fi
-    val after = self.counters.get(actorId)+delta;
+    val after = self.counters.get(actorId+0)+delta;
     self.counters.set(actorId + 0,after + 0);
     self.targets.set(sequence + 0,actorId + 0);
     self.changes.set(sequence + 0,delta + 0);
@@ -18,15 +18,15 @@ define class Trace as
   pub fnc count(): int { return self.length; }
   pub fnc trace_matches(int sequence,int actorId,int delta,int after): bool {
     if sequence < 0 || sequence >= self.length; do return false; fi
-    return self.targets.get(sequence) == actorId && self.changes.get(sequence) == delta && self.witnesses.get(sequence) == after;
+    return self.targets.get(sequence+0) == actorId && self.changes.get(sequence+0) == delta && self.witnesses.get(sequence+0) == after;
   }
   pub fnc replay(): bool {
     let mut Array<int> rebuilt = [0,0,0];
     let int i = 0;
     while i < self.length; do
-      val actorId = self.targets.get(i);
-      val after = rebuilt.get(actorId)+self.changes.get(i);
-      if after != self.witnesses.get(i); do return false; fi
+      val actorId = self.targets.get(i+0);
+      val after = rebuilt.get(actorId+0)+self.changes.get(i+0);
+      if after != self.witnesses.get(i+0); do return false; fi
       rebuilt.set(actorId + 0,after + 0);
       i = i+1;
     done
