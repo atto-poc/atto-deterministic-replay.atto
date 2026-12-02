@@ -64,3 +64,9 @@ Measure event bytes, recording overhead, replay speed and divergence detection p
 - P3: add fault injection and bounded formal checks; qualify applicable backends independently, then publish AOT/zero-guest-GC evidence only when measured.
 - Record unsupported capabilities in canonical compiler/runtime issues. Existing README status remains authoritative.
 <!-- /atto-poc-implementation-v2 -->
+
+## Executable foundation (PR qualification pending)
+
+Bounded three-logical-actor counter trace with sequence admission, replayed witnesses, capacity and malformed-input rejection. 216 event histories. No real actor scheduler, clock, runtime capture, external effects, persistence or cryptographic integrity claim.
+
+Pinned Java guest and independent SMT workflow; not native AOT evidence.
