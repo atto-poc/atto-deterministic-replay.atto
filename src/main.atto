@@ -1,0 +1,82 @@
+// Three logical actor counters; three recorded events. Serialized reference model.
+define class Trace as
+  let mut Array<int> counters = [0,0,0];
+  let mut Array<int> targets = [0,0,0];
+  let mut Array<int> changes = [0,0,0];
+  let mut Array<int> witnesses = [0,0,0];
+  let int length = 0;
+  pub record(mut self Trace)(int sequence,int actorId,int delta): bool {
+    if sequence != self.length || self.length >= 3 || actorId < 0 || actorId >= 3 || (delta != 1 && delta != -1); do return false; fi
+    val after = self.counters.get(actorId+0)+delta;
+    self.counters.set(actorId + 0,after + 0);
+    self.targets.set(sequence + 0,actorId + 0);
+    self.changes.set(sequence + 0,delta + 0);
+    self.witnesses.set(sequence + 0,after + 0);
+    self.length = self.length+1;
+    return true;
+  }
+  pub fnc count(): int { return self.length; }
+  pub fnc trace_matches(int sequence,int actorId,int delta,int after): bool {
+    if sequence < 0 || sequence >= self.length; do return false; fi
+    return self.targets.get(sequence+0) == actorId && self.changes.get(sequence+0) == delta && self.witnesses.get(sequence+0) == after;
+  }
+  pub fnc replay(): bool {
+    let mut Array<int> rebuilt = [0,0,0];
+    let int i = 0;
+    while i < self.length; do
+      val actorId = self.targets.get(i+0);
+      val after = rebuilt.get(actorId+0)+self.changes.get(i+0);
+      if after != self.witnesses.get(i+0); do return false; fi
+      rebuilt.set(actorId + 0,after + 0);
+      i = i+1;
+    done
+    return rebuilt.get(0) == self.counters.get(0) && rebuilt.get(1) == self.counters.get(1) && rebuilt.get(2) == self.counters.get(2);
+  }
+  pub fnc total(): int { return self.counters.get(0)+self.counters.get(1)+self.counters.get(2); }
+end
+fnc check(bool ok,String scenario): void {
+  if !ok; do rt fail(scenario); fi
+}
+fnc exercise(): void {
+  let int a = 0;
+  let int cases = 0;
+  while a < 3; do
+    let int b = 0;
+    while b < 3; do
+      let int c = 0;
+      while c < 3; do
+        let int x = -1;
+        while x <= 1; do
+          let int y = -1;
+          while y <= 1; do
+            let int z = -1;
+            while z <= 1; do
+              let mut Trace trace = new Trace();
+              check(!trace.record(1,a+0,x+0) && trace.count() == 0, "missing sequence rejected");
+              check(trace.record(0,a+0,x+0) && trace.trace_matches(0,a+0,x+0,x+0), "first event");
+              check(!trace.record(0,a+0,x+0), "duplicate sequence rejected");
+              check(trace.record(1,b+0,y+0) && trace.record(2,c+0,z+0), "complete trace");
+              check(trace.replay() && trace.total() == x+y+z, "replay equivalence");
+              check(!trace.trace_matches(0,a+0,x+0,x+1) && !trace.trace_matches(3,a+0,x+0,x+0), "witness or sequence mismatch");
+              check(!trace.record(3,c+0,z+0) && trace.count() == 3, "capacity");
+              cases = cases+1;
+              z = z+2;
+            done
+            y = y+2;
+          done
+          x = x+2;
+        done
+        c = c+1;
+      done
+      b = b+1;
+    done
+    a = a+1;
+  done
+  check(cases == 216, "enumeration");
+  let mut Trace invalid = new Trace();
+  check(!invalid.record(0,-1,1) && !invalid.record(0,0,0) && invalid.count() == 0 && invalid.total() == 0, "invalid admission atomic");
+}
+pub fnc main(): void {
+  exercise();
+  stdio.stdout.println("PASS deterministic-replay");
+}
