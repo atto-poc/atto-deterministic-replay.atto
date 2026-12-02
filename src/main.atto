@@ -16,7 +16,7 @@ define class Trace as
     return true;
   }
   pub fnc count(): int { return self.length; }
-  pub fnc matches(int sequence,int actorId,int delta,int after): bool {
+  pub fnc trace_matches(int sequence,int actorId,int delta,int after): bool {
     if sequence < 0 || sequence >= self.length; do return false; fi
     return self.targets.get(sequence) == actorId && self.changes.get(sequence) == delta && self.witnesses.get(sequence) == after;
   }
@@ -53,11 +53,11 @@ fnc exercise(): void {
             while z <= 1; do
               let mut Trace trace = new Trace();
               check(!trace.record(1,a,x) && trace.count() == 0, "missing sequence rejected");
-              check(trace.record(0,a,x) && trace.matches(0,a,x,x), "first event");
+              check(trace.record(0,a,x) && trace.trace_matches(0,a,x,x), "first event");
               check(!trace.record(0,a,x), "duplicate sequence rejected");
               check(trace.record(1,b,y) && trace.record(2,c,z), "complete trace");
               check(trace.replay() && trace.total() == x+y+z, "replay equivalence");
-              check(!trace.matches(0,a,x,x+1) && !trace.matches(3,a,x,x), "witness or sequence mismatch");
+              check(!trace.trace_matches(0,a,x,x+1) && !trace.trace_matches(3,a,x,x), "witness or sequence mismatch");
               check(!trace.record(3,c,z) && trace.count() == 3, "capacity");
               cases = cases+1;
               z = z+2;
