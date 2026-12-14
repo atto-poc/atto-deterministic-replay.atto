@@ -41,6 +41,14 @@ define class Trace as
     done
     return rebuilt.get(0) == self.counters.get(0) && rebuilt.get(1) == self.counters.get(1) && rebuilt.get(2) == self.counters.get(2);
   }
+  pub fnc counter(int actorId): int {
+    if actorId < 0 || actorId >= 3; do return 99; fi
+    return self.counters.get(actorId+0);
+  }
+  pub fnc tick_at(int sequence): int {
+    if sequence < 0 || sequence >= self.length; do return -1; fi
+    return self.ticks.get(sequence+0);
+  }
   pub fnc total(): int { return self.counters.get(0)+self.counters.get(1)+self.counters.get(2); }
 end
 fnc check(bool ok,String scenario): void {
@@ -67,6 +75,17 @@ fnc exercise(): void {
               check(!trace.record(1,b+0,y+0,-1) && trace.count() == 1, "clock regression rejected");
               check(trace.record(1,b+0,y+0,1) && trace.record(2,c+0,z+0,1), "complete trace");
               check(trace.replay() && trace.total() == x+y+z, "replay equivalence");
+              let int actorId = 0;
+              while actorId < 3; do
+                let int expected = 0;
+                if actorId == a; do expected = expected+x; fi
+                if actorId == b; do expected = expected+y; fi
+                if actorId == c; do expected = expected+z; fi
+                check(trace.counter(actorId+0) == expected, "independent per-actor oracle");
+                actorId = actorId+1;
+              done
+              check(trace.tick_at(0) == 0 && trace.tick_at(1) == 1 && trace.tick_at(2) == 1 && trace.tick_at(3) == -1, "virtual timestamp oracle");
+              check(trace.counter(-1) == 99 && trace.counter(3) == 99 && trace.tick_at(-1) == -1, "invalid trace index");
               check(!trace.trace_matches(0,a+0,x+0,x+1) && !trace.trace_matches(3,a+0,x+0,x+0), "witness or sequence mismatch");
               check(!trace.record(3,c+0,z+0,2) && trace.count() == 3, "capacity");
               cases = cases+1;
