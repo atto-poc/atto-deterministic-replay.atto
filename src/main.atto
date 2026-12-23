@@ -107,5 +107,5 @@ fnc exercise(): void {
 }
 pub fnc main(): void {
   exercise();
-  stdio.stdout.println("PASS deterministic-replay");
+  stdio.println("PASS deterministic-replay");
 }
